@@ -5,20 +5,10 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
-from ..modeller import Kategori, Urun, UrunFabrikasi
+from ..bicim import EK_ALANLAR, ORTAK_ALANLAR, form_degerleri, formdan_nesneye
+from ..modeller import Kategori, Urun
 from ..servisler import UrunServisi
-from .ortak import KART, dene, sayi_oku
-
-# Kategoriye ozel alanlar: (anahtar, etiket, tur)  tur: 'tam' tam sayi, 'metin', 'onay'
-EK_ALANLAR = {
-    Kategori.TELEFON: [("depolama_gb", "Depolama (GB)", "tam"), ("ram_gb", "RAM (GB)", "tam"), ("renk", "Renk", "metin")],
-    Kategori.KILIF: [("uyumlu_model", "Uyumlu model", "metin"), ("malzeme", "Malzeme", "metin")],
-    Kategori.SARJ_ALETI: [("uyumlu_model", "Uyumlu model", "metin"), ("watt", "Güç (W)", "tam")],
-    Kategori.KULAKLIK: [("uyumlu_model", "Uyumlu model", "metin"), ("kablosuz", "Kablosuz", "onay")],
-}
-ORTAK_ALANLAR = [("ad", "Ürün adı", "metin"), ("marka", "Marka", "metin"), ("alis_fiyati", "Alış fiyatı (₺)", "para"),
-                 ("satis_fiyati", "Satış fiyatı (₺)", "para"), ("stok_adedi", "Stok adedi", "tam"),
-                 ("kritik_stok", "Kritik stok seviyesi", "tam")]
+from .ortak import KART, dene
 
 
 class UrunFormu(tk.Toplevel):
@@ -94,28 +84,16 @@ class UrunFormu(tk.Toplevel):
             self._alan_ekle(self.ek_cerceve, i, anahtar, etiket, tur)
 
     def _doldur(self, urun: Urun) -> None:
-        degerler = {"ad": urun.ad, "marka": urun.marka, "alis_fiyati": urun.alis_fiyati, "satis_fiyati": urun.satis_fiyati,
-                    "stok_adedi": urun.stok_adedi, "kritik_stok": urun.kritik_stok, **urun.ek_alanlar()}
-        for anahtar, deger in degerler.items():
+        for anahtar, deger in form_degerleri(urun).items():
             if anahtar == "kablosuz":
                 self.degiskenler[anahtar] = tk.BooleanVar(value=bool(deger))
             else:
-                if isinstance(deger, float) and deger == int(deger):
-                    deger = int(deger)
                 self.degiskenler.setdefault(anahtar, tk.StringVar()).set(str(deger))
 
     def _formdan_nesneye(self) -> Urun:
-        """[KH-04g] Formdaki degerlerle dogru sinifin nesnesini UrunFabrikasi uretir."""
-        kategori = self.kategori.get()
-        alanlar: dict[str, object] = {}
-        for anahtar, etiket, tur in ORTAK_ALANLAR + EK_ALANLAR[kategori]:
-            deger = self.degiskenler[anahtar].get()
-            if tur == "para":
-                deger = sayi_oku(deger, etiket)
-            elif tur == "tam":
-                deger = sayi_oku(deger, etiket, tam_sayi=True)
-            alanlar[anahtar] = deger
-        return UrunFabrikasi.olustur(kategori, urun_id=self.urun.id if self.urun else None, **alanlar)
+        """[KH-04g] Formdaki degerlerden dogru sinifin nesnesi uretilir (bicim.py, web ile ortak)."""
+        degerler = {anahtar: degisken.get() for anahtar, degisken in self.degiskenler.items()}
+        return formdan_nesneye(self.kategori.get(), degerler, self.urun.id if self.urun else None)
 
     def _kaydet(self) -> None:
         """[KH-04f] Kaydet: yeni urunse UrunServisi.ekle, varsa UrunServisi.guncelle."""

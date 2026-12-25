@@ -3,7 +3,13 @@
 Telefon dükkanı için stok ve satış uygulaması. Nesne tabanlı programlama ders projesi.
 Python 3, Tkinter (pencereler) ve SQLite (veritabanı) ile yazıldı; **hiçbiri ek kurulum istemez**, Python ile birlikte gelir.
 
-## Çalıştırma
+## Tarayıcıda aç
+
+**https://yasarmuhammed012-tech.github.io/TelefoncuStokPython/**
+
+Kurulum gerekmez. Aynı Python kodu tarayıcının içinde çalışır (Pyodide); veriler yalnızca o tarayıcıda saklanır.
+
+## Bilgisayarda çalıştırma
 
 - **İndir:** GitHub sayfasında yeşil **Code** düğmesi → **Download ZIP**; zip'i bir klasöre çıkar.
 - **Python yoksa:** `python-kur.cmd` dosyasına çift tıkla (Windows, internet gerekir) ya da python.org'dan Python 3 kur.
@@ -23,13 +29,15 @@ Baştan başlamak için `stok.db` dosyasını silmen yeterli.
 ## Klasörler
 
 ```
-main.py                      programın başlangıcı
+main.py                      masaüstü programının başlangıcı
+index.html, web_main.py      web sayfasının başlangıcı
 telefoncu/
   modeller.py                sınıflar: Urun (soyut), Telefon, Aksesuar, Kilif, SarjAleti, Kulaklik, UrunFabrikasi, Satis
   veritabani.py              SQLite: tablolar, UrunDeposu, SatisDeposu
   servisler.py               iş kuralları: UrunServisi, SatisServisi, RaporServisi, Uygulama
   ornek_veri.py              örnek ürünler ve satışlar
-  arayuz/                    Tkinter ekranları: ana pencere, sekmeler, ürün formu
+  bicim.py                   iki arayüzün ortak kodu: para biçimi, sayı okuma, form alanları
+  arayuz/                    Tkinter ekranları (ana pencere, sekmeler, ürün formu) ve web ekranı (web.py)
 testler/                     unittest testleri
 docs/kod-haritasi.md         hangi kod neyi çalıştırır (adım adım, dosya:satır)
 ```

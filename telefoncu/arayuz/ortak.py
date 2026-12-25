@@ -1,4 +1,4 @@
-"""[KH-11] Arayuzun ortak parcalari: renkler, para bicimi, hata gosterme (dene)."""
+"""[KH-11] Masaustu arayuzunun ortak parcalari: renkler, tablo, hata gosterme (dene)."""
 
 from __future__ import annotations
 
@@ -20,34 +20,6 @@ KIRMIZI_ZEMIN = "#fee2e2"
 YESIL = "#15803d"
 TURUNCU = "#c2410c"
 YAZI = ("Segoe UI", 10)
-
-
-def para(tutar: float) -> str:
-    """49999.5 -> '49.999,50 ₺' (Turkce yazim)."""
-    metin = f"{tutar:,.2f}".replace(",", "#").replace(".", ",").replace("#", ".")
-    return f"{metin} ₺"
-
-
-def oran(yuzde: float) -> str:
-    return "%" + f"{yuzde:.1f}".replace(".", ",")
-
-
-def sayi_oku(metin: str, alan: str, tam_sayi: bool = False) -> float | int:
-    """Formdaki metni sayiya cevirir; '1.250,50' ve '1250.5' ikisi de olur."""
-    metin = (metin or "").strip().replace(" ", "")
-    if not metin:
-        return 0
-    if "," in metin:
-        metin = metin.replace(".", "").replace(",", ".")
-    try:
-        deger = float(metin)
-    except ValueError:
-        raise IsKuraliHatasi(f"'{alan}' alanına geçerli bir sayı girin.") from None
-    if tam_sayi:
-        if deger != int(deger):
-            raise IsKuraliHatasi(f"'{alan}' tam sayı olmalı.")
-        return int(deger)
-    return deger
 
 
 def dene(islem, ebeveyn: tk.Misc | None = None) -> bool:

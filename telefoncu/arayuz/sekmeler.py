@@ -6,9 +6,10 @@ import tkinter as tk
 from datetime import timedelta
 from tkinter import messagebox, simpledialog, ttk
 
+from ..bicim import DONEMLER, oran, para, sayi_oku
 from ..modeller import IsKuraliHatasi, Kategori, Urun
 from ..servisler import Uygulama
-from .ortak import ANA, KART, KENAR, KIRMIZI, SOLUK, dene, oran, para, sayi_oku, tablo
+from .ortak import ANA, KART, KENAR, KIRMIZI, SOLUK, dene, tablo
 from .urun_formu import UrunFormu
 
 
@@ -206,8 +207,6 @@ class SatisSekmesi(ttk.Frame):
 class RaporlarSekmesi(ttk.Frame):
     """[KH-09] Raporlar: ozet kartlari, en cok satanlar, kategori bazli, gunluk ciro grafigi."""
 
-    DONEMLER = {"Bugün": 0, "Son 7 gün": 6, "Son 30 gün": 29, "Son 90 gün": 89, "Son 1 yıl": 364}
-
     def __init__(self, ebeveyn: tk.Misc, uygulama: Uygulama) -> None:
         super().__init__(ebeveyn, padding=16)
         self.app = uygulama
@@ -216,7 +215,7 @@ class RaporlarSekmesi(ttk.Frame):
         ust.pack(fill="x")
         ttk.Label(ust, text="Dönem").pack(side="left")
         self.donem = tk.StringVar(value="Son 30 gün")
-        secici = ttk.Combobox(ust, textvariable=self.donem, values=list(self.DONEMLER), state="readonly", width=14)
+        secici = ttk.Combobox(ust, textvariable=self.donem, values=list(DONEMLER), state="readonly", width=14)
         secici.pack(side="left", padx=8)
         secici.bind("<<ComboboxSelected>>", lambda _: self.yenile())
         self.aralik = ttk.Label(ust, style="Soluk.TLabel")
@@ -259,7 +258,7 @@ class RaporlarSekmesi(ttk.Frame):
     def yenile(self) -> None:
         """[KH-09] Secilen donemin raporlarini RaporServisi'nden alir."""
         bit = self.app.rapor.bugun()
-        bas = bit - timedelta(days=self.DONEMLER[self.donem.get()])
+        bas = bit - timedelta(days=DONEMLER[self.donem.get()])
         self.aralik.configure(text=f"{bas:%d.%m.%Y} – {bit:%d.%m.%Y}")
         o = self.app.rapor.ozet(bas, bit)
         for anahtar, metin in [("ciro", para(o.ciro)), ("kar", para(o.kar)), ("satis", str(o.satis_sayisi)),

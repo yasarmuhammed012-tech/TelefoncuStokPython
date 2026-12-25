@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telefoncu Stok (Python)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><rect x='10' y='5' width='12' height='22' rx='3' fill='white'/></svg>">
+<style>
+:root { --ana:#4f46e5; --ana-koyu:#3730a3; --koyu:#1e1b4b; --zemin:#f4f5f9; --kart:#fff; --kenar:#dfe2ec; --metin:#1f2333; --soluk:#5b6172; --kirmizi:#b91c1c; --kirmizi-zemin:#feecec; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--zemin); color:var(--metin); font:15px/1.5 "Segoe UI",system-ui,sans-serif; }
+header { background:var(--koyu); color:#fff; }
+.ic { max-width:1160px; margin:0 auto; padding:0 20px; }
+header .ic { display:flex; align-items:center; gap:14px; padding-top:14px; padding-bottom:14px; flex-wrap:wrap; }
+header h1 { font-size:20px; margin:0; }
+#surum { color:#c7d2fe; font-size:13px; margin-left:auto; }
+nav { background:var(--kart); border-bottom:1px solid var(--kenar); position:sticky; top:0; z-index:5; }
+nav .ic { display:flex; gap:4px; }
+nav button { background:none; border:0; border-bottom:3px solid transparent; border-radius:0; padding:13px 16px 10px; font-weight:600; color:var(--soluk); }
+nav button[aria-current=page] { color:var(--ana); border-color:var(--ana); }
+main { padding-top:22px !important; padding-bottom:40px !important; }
+h2 { font-size:18px; margin:26px 0 10px; }
+button { font:inherit; cursor:pointer; padding:8px 14px; border-radius:8px; border:1px solid var(--kenar); background:var(--kart); color:var(--metin); }
+button:hover { border-color:var(--ana); }
+:focus-visible { outline:3px solid #a5b4fc; outline-offset:1px; }
+.birincil { background:var(--ana); border-color:var(--ana); color:#fff; font-weight:600; }
+.birincil:hover { background:var(--ana-koyu); }
+.tehlike { color:var(--kirmizi); }
+.birincil.kirmizi { background:var(--kirmizi); border-color:var(--kirmizi); }
+label { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:600; color:var(--soluk); }
+input, select { font:inherit; font-weight:400; color:var(--metin); padding:9px 11px; border:1px solid var(--kenar); border-radius:8px; background:var(--kart); width:100%; min-width:0; }
+.arac { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:14px; }
+.arac .genis { flex:1 1 260px; }
+.arac .durum { padding-bottom:9px; margin:0; }
+table { width:100%; border-collapse:collapse; background:var(--kart); border:1px solid var(--kenar); }
+th { text-align:left; font-size:13px; color:var(--koyu); background:#eceefb; padding:9px 12px; }
+td { padding:9px 12px; border-top:1px solid var(--kenar); }
+.sayi { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+td small { display:block; color:var(--soluk); font-size:12px; }
+td.ad b { font-weight:600; }
+td.eylem { text-align:right; white-space:nowrap; }
+td.eylem button { padding:5px 10px; font-size:13px; }
+tr.kritik td { background:var(--kirmizi-zemin); }
+tr.kritik td.ad b, tr.kritik td.sayi b, tr.kritik td.sayi small { color:var(--kirmizi); }
+.durum { color:var(--soluk); font-size:13px; margin:10px 0; }
+.bos { background:var(--kart); border:1px dashed var(--kenar); padding:26px; text-align:center; color:var(--soluk); }
+.satis { background:var(--kart); border:1px solid var(--kenar); border-radius:12px; padding:20px; display:grid; gap:14px; }
+.satis h2 { margin:0; }
+.yan-yana { display:grid; grid-template-columns:120px minmax(0,240px); gap:14px; }
+.ozet { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+#toplam { font-size:18px; color:var(--ana-koyu); }
+.kartlar { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--kenar); border:1px solid var(--kenar); margin:0; }
+.kartlar div { background:var(--kart); padding:14px 16px; }
+.kartlar dt { color:var(--soluk); font-size:13px; }
+.kartlar dd { margin:2px 0 0; font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; }
+.kartlar .kirmizi dd { color:var(--kirmizi); }
+.grafik { display:flex; align-items:flex-end; gap:3px; height:180px; background:var(--kart); border:1px solid var(--kenar); padding:12px 12px 0; }
+.grafik i { flex:1; background:var(--ana); min-height:1px; border-radius:2px 2px 0 0; }
+.eksen { display:flex; justify-content:space-between; gap:10px; }
+.iki { display:grid; grid-template-columns:3fr 2fr; gap:20px; align-items:start; }
+footer { color:var(--soluk); font-size:13px; padding-bottom:30px; }
+footer a { color:var(--ana-koyu); }
+footer button { padding:0; border:0; background:none; color:var(--ana-koyu); text-decoration:underline; }
+dialog { border:0; border-radius:14px; padding:22px; width:min(560px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); color:var(--metin); box-shadow:0 20px 60px rgba(30,27,75,.35); }
+dialog::backdrop { background:rgba(30,27,75,.5); }
+dialog h2 { margin:0 0 12px; }
+dialog ul { padding-left:20px; }
+#pencere form { display:grid; gap:12px; }
+#pencere p { margin:0; }
+.alanlar { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+#ek-alanlar { border-top:1px solid var(--kenar); padding-top:12px; }
+.onay { flex-direction:row; align-items:center; gap:8px; }
+.onay input { width:18px; height:18px; }
+.dugmeler { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+#yukleniyor { text-align:center; padding:70px 20px; }
+#yukleniyor progress { width:min(320px,80%); accent-color:var(--ana); }
+@media (max-width:760px) {
+  .iki, .alanlar { grid-template-columns:1fr; }
+  .yan-yana { grid-template-columns:1fr 1fr; }
+  thead { display:none; }
+  table, tbody { display:block; }
+  tr { display:flex; flex-wrap:wrap; gap:4px 18px; padding:12px; border-top:1px solid var(--kenar); }
+  tr:first-child { border-top:0; }
+  tr.kritik { background:var(--kirmizi-zemin); }
+  td { border:0; padding:0; text-align:left !important; }
+  td.ad, td.eylem { flex:1 0 100%; }
+  td.sayi::before { content:attr(data-baslik); display:block; font-size:12px; color:var(--soluk); }
+  td.eylem { margin-top:6px; }
+  td.eylem button { padding:9px 12px; }
+  nav button { padding-left:12px; padding-right:12px; }
+}
+@media (prefers-reduced-motion:no-preference) { .birincil, nav button { transition:background .12s,color .12s; } }
+</style>
+</head>
+<body>
+<header><div class="ic"><h1>Telefoncu Stok</h1><span id="surum"></span></div></header>
+<nav aria-label="Sekmeler"><div class="ic" id="sekmeler"></div></nav>
+<main class="ic" id="icerik">
+  <div id="yukleniyor"><h2 id="yukleme-metni">Python yükleniyor…</h2><progress></progress>
+  <p class="durum">İlk açılışta yaklaşık 12 MB iner, internet hızına göre biraz sürebilir. Sonraki açılışlar daha hızlıdır.</p></div>
+</main>
+<footer class="ic">Bu sayfa Python kodunu tarayıcının içinde çalıştırır. Veriler yalnızca bu tarayıcıda saklanır.
+  <button data-eylem="sifirla">Örnek verilere dön</button> ·
+  <a href="https://github.com/yasarmuhammed012-tech/TelefoncuStokPython">Kaynak kod</a> ·
+  <a href="https://github.com/yasarmuhammed012-tech/TelefoncuStokPython/blob/main/docs/kod-haritasi.md">Kod haritası</a></footer>
+
+<dialog id="pencere"><form></form></dialog>
+<dialog id="mesaj"><div class="govde"></div><div class="dugmeler"><button class="birincil" id="tamam">Tamam</button></div></dialog>
+
+<script type="module">
+// Bu bolum yalnizca Python'u yukler ve tiklamalari Python'a iletir. Uygulamanin kendisi telefoncu/ klasorunde.
+const PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+const DOSYALAR = ["web_main.py", "telefoncu/__init__.py", "telefoncu/modeller.py", "telefoncu/veritabani.py", "telefoncu/servisler.py",
+  "telefoncu/ornek_veri.py", "telefoncu/bicim.py", "telefoncu/arayuz/__init__.py", "telefoncu/arayuz/web.py"];
+const durum = (m) => { const e = document.querySelector("#yukleme-metni"); if (e) e.textContent = m; };
+
+try {
+  const kaynaklar = Promise.all(DOSYALAR.map(async (d) => {
+    const y = await fetch(d, { cache: "no-cache" });
+    if (!y.ok) throw new Error(`${d} indirilemedi (${y.status})`);
+    return [d, await y.text()];
+  }));
+  const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
+  const py = await loadPyodide({ indexURL: PYODIDE });
+  durum("Uygulama açılıyor…");
+  py.FS.mkdirTree("/uygulama/telefoncu/arayuz");
+  for (const [d, metin] of await kaynaklar) py.FS.writeFile("/uygulama/" + d, metin);
+
+  // Veritabani tarayicinin kalici alaninda (IndexedDB) durur; gizli pencerede yalnizca bellekte kalir.
+  py.FS.mkdirTree("/veri");
+  const esitle = (oku) => new Promise((tamam, hata) => py.FS.syncfs(oku, (e) => (e ? hata(e) : tamam())));
+  let kalici = false;
+  try { py.FS.mount(py.FS.filesystems.IDBFS, {}, "/veri"); await esitle(true); kalici = true; } catch (e) { console.warn("Kalıcı kayıt yok:", e); }
+  let sira = Promise.resolve();
+  globalThis.veriyiKaydet = () => { if (kalici) sira = sira.then(() => esitle(false)).catch((e) => console.warn("Kaydedilemedi:", e)); };
+
+  py.runPython("import sys; sys.path.insert(0, '/uygulama')");
+  py.runPython("import web_main");
+
+  const pencere = document.querySelector("#pencere"), mesaj = document.querySelector("#mesaj");
+  document.addEventListener("click", (o) => {
+    const d = o.target.closest("[data-eylem]");
+    if (d) { o.preventDefault(); globalThis.pythonTiklandi(d.dataset.eylem, d.dataset.deger ?? ""); }
+  });
+  const girdi = (o) => { const g = o.target.closest("[data-girdi]"); if (g) globalThis.pythonDegisti(g.dataset.girdi, g.value); };
+  document.addEventListener("input", (o) => { if (o.target.tagName === "INPUT") girdi(o); });
+  document.addEventListener("change", (o) => { if (o.target.tagName === "SELECT") girdi(o); });
+  pencere.addEventListener("submit", (o) => { o.preventDefault(); pencere.querySelector(".birincil")?.click(); });
+  document.querySelector("#tamam").addEventListener("click", () => mesaj.close());
+  mesaj.addEventListener("close", () => globalThis.pythonTiklandi("mesaj_kapandi", ""));
+} catch (hata) {
+  console.error(hata);
+  document.querySelector("#yukleniyor").innerHTML = `<h2>Sayfa açılamadı</h2><p>İnternet bağlantını kontrol edip sayfayı yenile (F5).
+    Okul ağı cdn.jsdelivr.net adresini engelliyorsa telefonundan internet paylaşmayı dene.</p>`;
+}
+</script>
+</body>
+</html>

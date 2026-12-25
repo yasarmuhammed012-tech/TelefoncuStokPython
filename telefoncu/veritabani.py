@@ -59,6 +59,10 @@ class Veritabani:
         self.baglanti.execute("PRAGMA foreign_keys = ON")
         self.baglanti.executescript(TABLOLAR)
 
+    def bosalt(self) -> None:
+        """Butun urunleri ve satislari siler (web'deki 'Örnek verilere dön' icin); numaralar 1'den baslar."""
+        self.baglanti.executescript("DELETE FROM satislar; DELETE FROM urunler; DELETE FROM sqlite_sequence;")
+
     def kapat(self) -> None:
         self.baglanti.close()
 
