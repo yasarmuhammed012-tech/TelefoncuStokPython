@@ -85,8 +85,8 @@ class HesapSayfalari:
         """Fotograflarin lisansi eser sahibini, lisansi ve kaynagi gostermeyi sart kosar."""
         satirlar = "".join(f'<tr><td><img src="gorseller/{d}" alt="" loading="lazy"></td><td class="ad"><a href="{k}" target="_blank" rel="noopener">{escape(e)}</a></td>'
                            f'<td data-baslik="Yazar">{escape(y)}</td><td data-baslik="Lisans"><a href="{la}" target="_blank" rel="noopener">{l}</a></td></tr>' for d, e, y, l, la, k in KAYNAKLAR)
-        return f'''<div class="ic kaynaklar"><h1 class="sayfa">Görsel kaynakları</h1><p>iPhone fotoğrafları Wikimedia Commons'taki özgür lisanslı eserlerin 500 piksellik kopyalarıdır; sayfada kırpılarak gösterilir.
-          Kılıf, şarj aleti, kulaklık ve Android telefon çizimleri bu proje için hazırlandı. Yazı tipi: Archivo (SIL Open Font License).
+        return f'''<div class="ic kaynaklar"><h1 class="sayfa">Görsel kaynakları</h1><p>iPhone, kılıf ve kulaklık fotoğrafları Wikimedia Commons'taki özgür lisanslı eserlerin küçültülmüş ve kırpılmış kopyalarıdır.
+          Şarj aleti ve Android telefon çizimleri bu proje için hazırlandı. Yazı tipi: Archivo (SIL Open Font License).
           Marka adları sahiplerine aittir; bu ders projesinin markalarla bağlantısı yoktur.</p>
           <table><thead><tr><th></th><th>Eser</th><th>Yazar</th><th>Lisans</th></tr></thead><tbody>{satirlar}</tbody></table></div>'''
 

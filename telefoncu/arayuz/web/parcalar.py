@@ -8,8 +8,8 @@ from urllib.parse import urlencode
 from ...bicim import fiyat
 from ...modeller import Dukkan, Kategori, Siparis, Urun
 
-VARSAYILAN_GORSEL = {Kategori.TELEFON: "cizim-telefon-gri.svg", Kategori.KILIF: "cizim-kilif-yesil.svg",
-                     Kategori.SARJ_ALETI: "cizim-sarj.svg", Kategori.KULAKLIK: "cizim-kulaklik-kutulu.svg"}
+VARSAYILAN_GORSEL = {Kategori.TELEFON: "cizim-telefon-gri.svg", Kategori.KILIF: "kilif-silikon-2.jpg",
+                     Kategori.SARJ_ALETI: "cizim-sarj.svg", Kategori.KULAKLIK: "kulaklik-anker.jpg"}
 
 _YOLLAR = {
     "ara": '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/>',

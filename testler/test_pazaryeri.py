@@ -78,7 +78,7 @@ class PazaryeriTestleri(unittest.TestCase):
             self.gir("musteri")
 
     def test_satici_baska_dukkanin_urununu_goremez_degistiremez(self):
-        baska = self.urun("Tune 520BT", PASAJ)
+        baska = self.urun("Live 650BTNC", PASAJ)
         self.gir("deniz")
         self.assertEqual({DENIZ}, {u.dukkan_id for u in self.app.urunler.listele(dukkan_id=PASAJ)})
         for islem in (lambda: self.app.urunler.guncelle(baska), lambda: self.app.urunler.sil(baska.id), lambda: self.app.urunler.stok_girisi(baska.id, 1),
@@ -105,7 +105,7 @@ class PazaryeriTestleri(unittest.TestCase):
 
     # ---- sepet ----
     def test_sepet_kurallari(self):
-        s, u = Sepet(), self.urun("USB-C Kulaklık", PASAJ)          # stok 3
+        s, u = Sepet(), self.urun("EarPods Kutulu", PASAJ)          # stok 3
         s.ekle(u, 2)
         s.ekle(u)
         self.assertEqual((1, 3), (len(s.kalemler), s.urun_sayisi))
@@ -117,7 +117,7 @@ class PazaryeriTestleri(unittest.TestCase):
     # ---- siparis ----
     def test_iki_dukkandan_siparis_ikiye_bolunur_iptalde_stok_doner(self):
         self.gir("musteri")
-        a, b = self.urun("iPhone 16", DENIZ), self.urun("Tune 520BT", PASAJ)
+        a, b = self.urun("iPhone 16", DENIZ), self.urun("Live 650BTNC", PASAJ)
         sepet = Sepet()
         sepet.ekle(a)
         sepet.ekle(b, 2)
@@ -140,7 +140,7 @@ class PazaryeriTestleri(unittest.TestCase):
 
     def test_hatali_sipariste_hicbir_sey_yazilmaz(self):
         self.gir("musteri")
-        a, b = self.urun("iPhone 16", DENIZ), self.urun("Tune 520BT", PASAJ)
+        a, b = self.urun("iPhone 16", DENIZ), self.urun("Live 650BTNC", PASAJ)
         sepet = Sepet()
         sepet.ekle(a)
         sepet.ekle(b, b.stok_adedi)
@@ -158,6 +158,22 @@ class PazaryeriTestleri(unittest.TestCase):
 
 
 class EskiVeritabaniTesti(unittest.TestCase):
+    def test_cizimli_kayitlar_gercek_fotografa_gecer_stok_degismez(self):
+        vt = Veritabani(":memory:")
+        tohumla(vt, SIMDI)
+        vt.baglanti.executescript("""DELETE FROM ayarlar WHERE anahtar = 'gercek_foto';
+            UPDATE urunler SET ad = 'Tune 520BT', gorsel = 'cizim-kulaklik-kafa.svg', stok_adedi = 99 WHERE ad = 'Live 650BTNC';
+            UPDATE urunler SET ad = 'Simli Kılıf', gorsel = 'kilif-iphone-13-simli.svg' WHERE ad = 'Yazılı Kılıf';
+            UPDATE urunler SET ad = 'Benim adım', gorsel = 'kilif-iphone-12.svg' WHERE ad = 'Karbon Fiber Kılıf' AND uyumlu_model = 'iPhone 12';""")
+        tohumla(vt, SIMDI)
+        urunler = Uygulama(vt).magaza.listele()
+        jbl = next(u for u in urunler if u.ad == "Live 650BTNC")
+        self.assertEqual(("kulaklik-jbl.jpg", 99), (jbl.gorsel, jbl.stok_adedi))
+        self.assertFalse([u.gorsel for u in urunler if u.gorsel.startswith(("kilif-iphone", "cizim-k"))])
+        klasor = Path(__file__).parent.parent / "gorseller"
+        self.assertEqual([], [u.gorsel for u in urunler if u.gorsel and not (klasor / u.gorsel).exists()])
+        vt.kapat()
+
     def test_eski_surumun_verisi_korunur_yeni_saticilar_eklenir(self):
         with tempfile.TemporaryDirectory() as klasor:
             yol = str(Path(klasor) / "stok.db")

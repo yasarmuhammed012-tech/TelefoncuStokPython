@@ -37,25 +37,25 @@ def merkez_urunleri() -> list[Urun]:
                 gorsel="cizim-telefon-siyah.svg"),
         Kilif("Şeffaf Kılıf", marka="Spigen", alis_fiyati=150, satis_fiyati=349, stok_adedi=20, kritik_stok=5,
               uyumlu_model="iPhone 15", malzeme="TPU",
-                gorsel="cizim-kilif-seffaf.svg"),
+                gorsel="kilif-seffaf-1.jpg"),
         Kilif("Deri Cüzdan Kılıf", marka="Deniz Aksesuar", alis_fiyati=120, satis_fiyati=299, stok_adedi=3, kritik_stok=3,
               uyumlu_model="Galaxy A55", malzeme="Suni deri",
-                gorsel="cizim-kilif-deri.svg"),
+                gorsel="kilif-cuzdan-1.jpg"),
         Kilif("Darbe Emici Kılıf", marka="Ringke", alis_fiyati=180, satis_fiyati=429, stok_adedi=8, kritik_stok=3,
               uyumlu_model="iPhone 16 Pro", malzeme="TPU + PC",
-                gorsel="kilif-iphone-16-pro-darbe.svg"),
+                gorsel="kilif-darbe-2.jpg"),
         SarjAleti("Hızlı Şarj Adaptörü", marka="Anker", alis_fiyati=400, satis_fiyati=749, stok_adedi=10, kritik_stok=3,
                   uyumlu_model="Type-C cihazlar", watt=30,
                 gorsel="cizim-sarj.svg"),
         SarjAleti("Süper Hızlı Şarj", marka="Samsung", alis_fiyati=650, satis_fiyati=1199, stok_adedi=2, kritik_stok=2,
                   uyumlu_model="Galaxy serisi", watt=45,
                 gorsel="cizim-sarj-siyah.svg"),
-        Kulaklik("Galaxy Buds FE", marka="Samsung", alis_fiyati=1800, satis_fiyati=2499, stok_adedi=7, kritik_stok=2,
+        Kulaklik("Galaxy Buds", marka="Samsung", alis_fiyati=1800, satis_fiyati=2499, stok_adedi=7, kritik_stok=2,
                  uyumlu_model="Bluetooth cihazlar", kablosuz=True,
-                gorsel="cizim-kulaklik-kutulu.svg"),
+                gorsel="kulaklik-buds.jpg"),
         Kulaklik("EarPods", marka="Apple", alis_fiyati=700, satis_fiyati=999, stok_adedi=10, kritik_stok=3,
                  uyumlu_model="USB-C iPhone", kablosuz=False,
-                gorsel="cizim-kulaklik-kablolu.svg"),
+                gorsel="kulaklik-earpods.jpg"),
     ]
 
 
@@ -77,11 +77,14 @@ IPHONELAR = [
 ]
 KILIF_STILLERI = {  # stil: (ad, marka, malzeme, alis, satis)
     "silikon": ("MagSafe Silikon Kılıf", "ESR", "Silikon", 200, 449), "seffaf": ("Şeffaf Kılıf", "Spigen", "TPU", 120, 299),
-    "mermer": ("Mermer Desenli Kılıf", "Deniz Aksesuar", "Sert PC", 110, 279), "karbon": ("Karbon Fiber Kılıf", "Spigen", "TPU", 160, 379),
+    "desenli": ("Desenli Kılıf", "Deniz Aksesuar", "Sert PC", 110, 279), "karbon": ("Karbon Fiber Kılıf", "Spigen", "TPU", 160, 379),
     "deri": ("Deri Kılıf", "Deniz Aksesuar", "Suni deri", 230, 549), "cuzdan": ("Cüzdanlı Kapaklı Kılıf", "Deniz Aksesuar", "Suni deri", 250, 599),
-    "darbe": ("Darbe Emici Kılıf", "Ringke", "TPU + PC", 180, 429), "simli": ("Simli Kılıf", "Deniz Aksesuar", "TPU", 100, 249),
+    "darbe": ("Darbe Emici Kılıf", "Ringke", "TPU + PC", 180, 429), "yazili": ("Yazılı Kılıf", "Deniz Aksesuar", "TPU", 100, 249),
 }
-DONEN_STILLER = ("seffaf", "mermer", "karbon", "deri", "cuzdan", "darbe", "simli")
+DONEN_STILLER = ("seffaf", "desenli", "karbon", "deri", "cuzdan", "darbe", "yazili")
+# Her cesidin kac gercek fotografi var; modeller bunlari sirayla kullanir (gorseller/kilif-<stil>-<no>.jpg)
+FOTO_SAYISI = {"silikon": 4, "seffaf": 5, "desenli": 1, "karbon": 1, "deri": 3, "cuzdan": 3, "darbe": 2, "yazili": 1}
+KENDI_FOTOSU = {("iPhone 17", "silikon"): 1, ("iPhone 16 Pro Max", "seffaf"): 2}      # fotografi tam o modele ait olanlar
 
 
 def deniz_urunleri() -> list[Urun]:
@@ -95,10 +98,10 @@ def deniz_urunleri() -> list[Urun]:
         for s, stil in enumerate(("silikon", DONEN_STILLER[2 * n % 7], DONEN_STILLER[(2 * n + 1) % 7])):
             ad, marka, malzeme, alis, satis = KILIF_STILLERI[stil]
             buyuk = "Max" in model
-            ek = "" if stil == "silikon" else f"-{stil}"
+            no = KENDI_FOTOSU.get((model, stil), n % FOTO_SAYISI[stil] + 1)
             urunler.append(Kilif(ad, marka=marka, malzeme=malzeme, uyumlu_model=model, alis_fiyati=alis + 30 * buyuk,
                                  satis_fiyati=satis + 50 * buyuk, stok_adedi=5 + (n * 3 + s) % 8, kritik_stok=3,
-                                 gorsel=f"kilif-{dosya(model)}{ek}.svg"))
+                                 gorsel=f"kilif-{stil}-{no}.jpg"))
     return urunler + [
         Telefon("Redmi 13C", marka="Xiaomi", alis_fiyati=4800, satis_fiyati=5999, stok_adedi=10, kritik_stok=3,
                 depolama_gb=128, ram_gb=4, renk="Siyah", gorsel="cizim-telefon-siyah.svg"),
@@ -106,8 +109,8 @@ def deniz_urunleri() -> list[Urun]:
                 depolama_gb=256, ram_gb=8, renk="Gri", gorsel="cizim-telefon-gri.svg"),
         SarjAleti("GaN Hızlı Şarj", marka="Baseus", alis_fiyati=700, satis_fiyati=1299, stok_adedi=6, kritik_stok=2,
                   uyumlu_model="Type-C cihazlar", watt=65, gorsel="cizim-sarj-siyah.svg"),
-        Kulaklik("Redmi Buds 6", marka="Xiaomi", alis_fiyati=900, satis_fiyati=1399, stok_adedi=8, kritik_stok=2,
-                 uyumlu_model="Bluetooth cihazlar", kablosuz=True, gorsel="cizim-kulaklik-kutulu.svg"),
+        Kulaklik("FreeBuds 6", marka="Huawei", alis_fiyati=900, satis_fiyati=1399, stok_adedi=8, kritik_stok=2,
+                 uyumlu_model="Bluetooth cihazlar", kablosuz=True, gorsel="kulaklik-huawei.jpg"),
     ]
 
 
@@ -120,18 +123,18 @@ def pasaj_urunleri() -> list[Urun]:
                   uyumlu_model="Type-C cihazlar", watt=100, gorsel="cizim-sarj-istasyon.svg"),
         SarjAleti("Mini Şarj Adaptörü", marka="Ugreen", alis_fiyati=260, satis_fiyati=479, stok_adedi=18, kritik_stok=5,
                   uyumlu_model="Type-C cihazlar", watt=30, gorsel="cizim-sarj.svg"),
-        Kulaklik("Tune 520BT", marka="JBL", alis_fiyati=1250, satis_fiyati=1899, stok_adedi=7, kritik_stok=2,
-                 uyumlu_model="Bluetooth cihazlar", kablosuz=True, gorsel="cizim-kulaklik-kafa.svg"),
-        Kulaklik("Soundcore P40i", marka="Anker", alis_fiyati=1150, satis_fiyati=1749, stok_adedi=6, kritik_stok=2,
-                 uyumlu_model="Bluetooth cihazlar", kablosuz=True, gorsel="cizim-kulaklik-kutulu-siyah.svg"),
-        Kulaklik("USB-C Kulaklık", marka="Samsung", alis_fiyati=240, satis_fiyati=449, stok_adedi=3, kritik_stok=4,
-                 uyumlu_model="USB-C telefonlar", kablosuz=False, gorsel="cizim-kulaklik-kablolu.svg"),
+        Kulaklik("Live 650BTNC", marka="JBL", alis_fiyati=1250, satis_fiyati=1899, stok_adedi=7, kritik_stok=2,
+                 uyumlu_model="Bluetooth cihazlar", kablosuz=True, gorsel="kulaklik-jbl.jpg"),
+        Kulaklik("Zolo Liberty", marka="Anker", alis_fiyati=1150, satis_fiyati=1749, stok_adedi=6, kritik_stok=2,
+                 uyumlu_model="Bluetooth cihazlar", kablosuz=True, gorsel="kulaklik-anker.jpg"),
+        Kulaklik("EarPods Kutulu", marka="Apple", alis_fiyati=240, satis_fiyati=449, stok_adedi=3, kritik_stok=4,
+                 uyumlu_model="Lightning iPhone", kablosuz=False, gorsel="kulaklik-earpods-kutu.jpg"),
         Kilif("Silikon Kılıf", marka="Pasaj", alis_fiyati=70, satis_fiyati=199, stok_adedi=24, kritik_stok=6,
-              uyumlu_model="Galaxy S24", malzeme="Silikon", gorsel="cizim-kilif-yesil.svg"),
+              uyumlu_model="Galaxy S24", malzeme="Silikon", gorsel="kilif-silikon-2.jpg"),
         Kilif("Silikon Kılıf", marka="Pasaj", alis_fiyati=60, satis_fiyati=179, stok_adedi=16, kritik_stok=5,
-              uyumlu_model="Redmi Note 13", malzeme="Silikon", gorsel="cizim-kilif-mercan.svg"),
+              uyumlu_model="Redmi Note 13", malzeme="Silikon", gorsel="kilif-silikon-3.jpg"),
         Kilif("Şeffaf Kılıf", marka="Pasaj", alis_fiyati=50, satis_fiyati=149, stok_adedi=0, kritik_stok=4,
-              uyumlu_model="Galaxy A55", malzeme="TPU", gorsel="cizim-kilif-seffaf.svg"),
+              uyumlu_model="Galaxy A55", malzeme="TPU", gorsel="kilif-seffaf-5.jpg"),
     ]
 
 
@@ -158,6 +161,30 @@ def tohumla(vt: Veritabani, simdi: datetime | None = None) -> None:
                 vt.baglanti.executemany("UPDATE urunler SET gorsel = ? WHERE gorsel = '' AND dukkan_id = 1 AND ad = ? AND marka = ?",
                                         [(u.gorsel, u.ad, u.marka) for u in urunler])
         vt.ayar_yaz(f"tohum_{dukkan_id}", "tamam")      # satici butun urunlerini silerse geri gelmesin
+    _gercek_fotograflara_gec(vt)
+
+
+# Kulakliklar ve iki kilif cesidi, gercek fotografi olan urunlere cevrildi: yeni ad -> eski ad
+ESKI_ADLAR = {"Galaxy Buds": "Galaxy Buds FE", "FreeBuds 6": "Redmi Buds 6", "Live 650BTNC": "Tune 520BT", "Zolo Liberty": "Soundcore P40i",
+              "EarPods Kutulu": "USB-C Kulaklık", "Desenli Kılıf": "Mermer Desenli Kılıf", "Yazılı Kılıf": "Simli Kılıf"}
+
+
+def _gercek_fotograflara_gec(vt: Veritabani) -> None:
+    """Cizim kullanan eski kayitlara bir kez gercek fotograf baglar; satisi ve stogu degistirmez."""
+    if vt.ayar_oku("gercek_foto"):
+        return
+    with vt.baglanti:
+        for dukkan_id, urunler in ((MERKEZ, merkez_urunleri()), (DENIZ, deniz_urunleri()), (PASAJ, pasaj_urunleri())):
+            for u in urunler:
+                if isinstance(u, (Kilif, Kulaklik)):
+                    eski_ad = ESKI_ADLAR.get(u.ad, u.ad)
+                    model = " AND uyumlu_model = ?" if isinstance(u, Kilif) else ""
+                    vt.baglanti.execute(
+                        f"UPDATE urunler SET ad = ?, marka = ?, gorsel = ?, uyumlu_model = ? WHERE dukkan_id = ? AND kategori = ? AND ad = ?{model}",
+                        (u.ad, u.marka, u.gorsel, u.uyumlu_model, dukkan_id, u.kategori, eski_ad, *([u.uyumlu_model] if model else [])))
+        # saticinin adini degistirdigi urunlerde kalan eski cizimler: kategorinin varsayilan resmi gosterilir
+        vt.baglanti.execute("UPDATE urunler SET gorsel = '' WHERE gorsel LIKE 'kilif-iphone%' OR gorsel LIKE 'cizim-kilif%' OR gorsel LIKE 'cizim-kulaklik%'")
+    vt.ayar_yaz("gercek_foto", "tamam")
 
 
 def _dukkan_ve_hesaplar(vt: Veritabani) -> None:
@@ -192,8 +219,8 @@ def _ornek_siparis(vt: Veritabani, dukkan_id: int, simdi: datetime) -> None:
     """Ornek musterinin bir siparisi (Siparisler ekrani bos gorunmesin)."""
     musteri = KullaniciDeposu(vt).adiyla_bul("musteri")
     urunler = [u for u in UrunDeposu(vt).listele() if u.dukkan_id == dukkan_id]
-    adlar, gun, durum = ((("iPhone 13", "Simli Kılıf"), 5, "Teslim edildi") if dukkan_id == DENIZ
-                         else (("Tune 520BT",), 0, "Alındı"))
+    adlar, gun, durum = ((("iPhone 13", "Yazılı Kılıf"), 5, "Teslim edildi") if dukkan_id == DENIZ
+                         else (("Live 650BTNC",), 0, "Alındı"))
     secilen = [next(u for u in urunler if u.ad == ad and getattr(u, "uyumlu_model", "") in ("", "iPhone 13", "Bluetooth cihazlar")) for ad in adlar]
     tarih = simdi - timedelta(days=gun)
     siparis = Siparis(dukkan_id, musteri.id, musteri.ad, tarih, "Örnek Mahallesi, Deneme Sokak No 1, İstanbul", "05550000000",

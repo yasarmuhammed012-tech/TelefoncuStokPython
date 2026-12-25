@@ -14,6 +14,7 @@ from .parcalar import adres, etiket, kisa_ozellik, resim, secenekler, simge, uru
 FIYAT_ARALIKLARI = [("500 ₺ altı", "", "500"), ("500 – 5.000 ₺", "500", "5000"), ("5.000 – 40.000 ₺", "5000", "40000"), ("40.000 ₺ üstü", "40000", "")]
 SIRALAMALAR = [("onerilen", "Önerilen"), ("ucuz", "En düşük fiyat"), ("pahali", "En yüksek fiyat"), ("ad", "Ada göre")]
 SAYFA_BOYU = 24
+TEMSILI_NOT = '<p class="temsili">Fotoğraf kılıfın çeşidini gösterir. Kamera boşluğu ve ölçü, seçtiğin telefon modeline göredir.</p>'
 
 
 class MagazaSayfalari:
@@ -43,7 +44,8 @@ class MagazaSayfalari:
         gruplar: dict[str, list[Urun]] = {}
         for u in kiliflar:
             gruplar.setdefault(u.ad, []).append(u)
-        duvar = [g[i] for i in range(3) for g in gruplar.values() if i < len(g)][:18]
+        sirali = [g[i] for i in range(max(map(len, gruplar.values()), default=0)) for g in gruplar.values() if i < len(g)]
+        duvar = list({u.gorsel: u for u in reversed(sirali)}.values())[::-1][:18]      # ayni fotograf iki kez asilmasin
         askilar = "".join(f'<a href="{adres(f"urun/{u.id}")}" title="{escape(f"{u.ad}, {u.uyumlu_model}: {fiyat(u.satis_fiyati)}")}">{resim(u)}</a>' for u in duvar)
         modeller = secenekler([("", "Telefonunun modeli"), *((m, m) for m in self.app.magaza.kilifi_olan_modeller())], "")
         telefonlar = sorted((u for u in hepsi if u.kategori == Kategori.TELEFON and u.stok_adedi and u.dukkan_id == 2), key=lambda u: -u.satis_fiyati)
@@ -135,6 +137,7 @@ class MagazaSayfalari:
             <h1>{escape(u.marka)} {escape(u.ad)}</h1><p>{escape(kisa_ozellik(u))}</p>{etiket(u)}{stok}
             <div class="al">{al}<button class="ikincil kalpli" data-eylem="favori" data-deger="{u.id}" aria-pressed="{str(u.id in self.favoriler).lower()}">{simge("kalp")} {"Favorilerinde" if u.id in self.favoriler else "Favorilere ekle"}</button></div>
             {f'<p class="sepet-notu">Sepetinde bu üründen {sepette} adet var. <a href="#/sepet">Sepete git</a></p>' if sepette else ""}
+            {TEMSILI_NOT if u.kategori == Kategori.KILIF else ""}
             <a class="satan-kutu" href="{adres("urunler", satici=d.id)}" style="--renk:{d.renk}"><b>{escape(d.ad)}</b><span>{escape(d.aciklama)}</span></a>
             <table class="ozellik">{ozellikler}</table></div></section>
           {self._serit("Buna uyanlar", self.app.magaza.uyumlular(u))}</div>'''

@@ -237,17 +237,17 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
 | 1 | `telefoncu/arayuz/web/parcalar.py:55` | `dugme = (f'<button data-eylem="sepete_ekle" data-deger="{u.id}" class="{"sepette" if sepette else ""}">'` | **"Sepete ekle" düğmesi** |
-| 2 | `telefoncu/arayuz/web/magaza.py:165` | `def eylem_sepete_ekle(self, deger: str) -> None:` | Düğmenin çalıştırdığı metot |
+| 2 | `telefoncu/arayuz/web/magaza.py:168` | `def eylem_sepete_ekle(self, deger: str) -> None:` | Düğmenin çalıştırdığı metot |
 | 3 | `telefoncu/modeller.py:417` | `def ekle(self, urun: Urun, adet: int = 1) -> None:` | **Sepete ekleyen metot** |
 | 4 | `telefoncu/modeller.py:427` | `if adet > urun.stok_adedi:` | Stoktan fazlası eklenemez |
-| 5 | `telefoncu/arayuz/web/magaza.py:197` | `def sayfa_sepet(self, _: str, __: dict) -> str:` | Sepet sayfası, satıcılara göre gruplu |
+| 5 | `telefoncu/arayuz/web/magaza.py:200` | `def sayfa_sepet(self, _: str, __: dict) -> str:` | Sepet sayfası, satıcılara göre gruplu |
 
 ### 3.12 Siparişi onaylama `[KH-17]`
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 1 | `telefoncu/arayuz/web/magaza.py:240` | `<button data-eylem="siparis_ver">Siparişi onayla</button>` | **"Siparişi onayla" düğmesi** |
-| 2 | `telefoncu/arayuz/web/magaza.py:250` | `siparisler = self.app.siparis.siparis_ver(self.sepet, str(f["adres"]), str(f["telefon"]), kart)` | Servise gönderilir |
+| 1 | `telefoncu/arayuz/web/magaza.py:243` | `<button data-eylem="siparis_ver">Siparişi onayla</button>` | **"Siparişi onayla" düğmesi** |
+| 2 | `telefoncu/arayuz/web/magaza.py:253` | `siparisler = self.app.siparis.siparis_ver(self.sepet, str(f["adres"]), str(f["telefon"]), kart)` | Servise gönderilir |
 | 3 | `telefoncu/siparis.py:64` | `def siparis_ver(self, sepet: Sepet, adres: str, telefon: str, kart: Kart) -> list[Siparis]:` | **Sepeti onaylayan metot** |
 | 4 | `telefoncu/siparis.py:68` | `musteri = self.oturum.musteri_gerekli()` | Müşteri girişi şart |
 | 5 | `telefoncu/siparis.py:78` | `odeme = OrnekOdeme.onayla(kart, simdi)` | Örnek ödeme: para çekilmez, kart numarası saklanmaz |
@@ -272,9 +272,9 @@ Sonrası: satıcı panelde siparişi ilerletir (`telefoncu/siparis.py:119`; sır
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 1 | `telefoncu/arayuz/web/magaza.py:38` | `def sayfa_vitrin(self, _: str, __: dict) -> str:` | Ana sayfa: kılıf duvarı, çok satanlar, dükkanlar |
-| 2 | `telefoncu/arayuz/web/magaza.py:72` | `def eylem_kilif_bul(self, _: str) -> None:` | "Kılıfları göster": seçilen modele uyan kılıflar |
-| 3 | `telefoncu/arayuz/web/magaza.py:86` | `def sayfa_urunler(self, _: str, p: dict) -> str:` | Ürün listesi ve filtreler |
+| 1 | `telefoncu/arayuz/web/magaza.py:39` | `def sayfa_vitrin(self, _: str, __: dict) -> str:` | Ana sayfa: kılıf duvarı, çok satanlar, dükkanlar |
+| 2 | `telefoncu/arayuz/web/magaza.py:74` | `def eylem_kilif_bul(self, _: str) -> None:` | "Kılıfları göster": seçilen modele uyan kılıflar |
+| 3 | `telefoncu/arayuz/web/magaza.py:88` | `def sayfa_urunler(self, _: str, p: dict) -> str:` | Ürün listesi ve filtreler |
 | 4 | `telefoncu/servisler.py:283` | `def listele(self, f: MagazaFiltresi \| None = None) -> list[Urun]:` | **Filtreleyen metot** |
 | 5 | `telefoncu/servisler.py:311` | `def cok_satanlar(self, adet: int = 8) -> list[Urun]:` | Son 30 günün çok satanları |
 
@@ -368,8 +368,8 @@ Tarayıcı, Python'un kendisini indirir (Pyodide: Python'un tarayıcıda çalı�
 | --- | --- | --- |
 | Giriş yap | `telefoncu/arayuz/web/hesap.py:27` | `telefoncu/arayuz/web/hesap.py:30` `KimlikServisi.giris_yap` |
 | Üye ol / Dükkanı aç | `telefoncu/arayuz/web/hesap.py:53` | `telefoncu/arayuz/web/hesap.py:57` `KimlikServisi.uye_ol` |
-| Sepete ekle | `telefoncu/arayuz/web/magaza.py:165` | `telefoncu/arayuz/web/magaza.py:167` `Sepet.ekle` |
-| Siparişi onayla | `telefoncu/arayuz/web/magaza.py:246` | `telefoncu/arayuz/web/magaza.py:250` `SiparisServisi.siparis_ver` |
+| Sepete ekle | `telefoncu/arayuz/web/magaza.py:168` | `telefoncu/arayuz/web/magaza.py:170` `Sepet.ekle` |
+| Siparişi onayla | `telefoncu/arayuz/web/magaza.py:249` | `telefoncu/arayuz/web/magaza.py:253` `SiparisServisi.siparis_ver` |
 | Siparişi iptal et | `telefoncu/arayuz/web/hesap.py:76` | `telefoncu/arayuz/web/hesap.py:79` `SiparisServisi.iptal_et` |
 | Hazırlamaya başla, Kargoya ver | `telefoncu/arayuz/web/panel.py:236` | `telefoncu/arayuz/web/panel.py:238` `SiparisServisi.ilerlet` |
 | Ürünü ekle | `telefoncu/arayuz/web/panel.py:145` | `telefoncu/arayuz/web/panel.py:151` `UrunServisi.ekle` |
@@ -393,7 +393,7 @@ Her dosyanın ne işe yaradığı ve içindeki sınıf ile fonksiyonların başl
 - **`telefoncu/servisler.py`** — İş kuralları: `UrunServisi`, `SatisServisi`, `RaporServisi`, `MagazaServisi` ve hepsini kuran `Uygulama`.
   turkce_kucuk() `:25` · arama_metni() `:29` · **UrunServisi** `:34` · __init__() `:37` · kritik_stoga_abone_ol() `:44` · kritik_stok_denetle() `:47` · kritik_stoktakiler() `:52` · listele() `:56` · getir() `:73` · ekle() `:82` · guncelle() `:93` · sil() `:105` · stok_girisi() `:111` · _kurallari_denetle() `:121` · **SatisServisi** `:130` · __init__() `:133` · satis_yap() `:140` · son_satislar() `:157` · **RaporOzeti** `:163` · **RaporServisi** `:172` · __init__() `:175` · bugun() `:184` · _satislar() `:187` · ozet() `:195` · en_cok_satanlar() `:209` · kategori_bazli() `:213` · satici_bazli() `:216` · urun_performansi() `:221` · gunluk() `:230` · _grupla() `:239` · **MagazaFiltresi** `:250` · **MagazaServisi** `:264` · __init__() `:267` · dukkanlar() `:274` · getir() `:277` · listele() `:283` · _satilan_adetler() `:304` · cok_satanlar() `:311` · uyumlular() `:317` · kilifi_olan_modeller() `:323` · **Uygulama** `:330` · __init__() `:333`
 - **`telefoncu/ornek_veri.py`** — Örnek satıcılar, hesaplar, ürünler, satışlar ve siparişler.
-  merkez_urunleri() `:24` · deniz_urunleri() `:87` · pasaj_urunleri() `:114` · tohumla() `:145` · _dukkan_ve_hesaplar() `:163` · _satis() `:176` · _urunler_ve_satislar() `:181` · _ornek_siparis() `:191`
+  merkez_urunleri() `:24` · deniz_urunleri() `:90` · pasaj_urunleri() `:117` · tohumla() `:148` · _gercek_fotograflara_gec() `:172` · _dukkan_ve_hesaplar() `:190` · _satis() `:203` · _urunler_ve_satislar() `:208` · _ornek_siparis() `:218`
 - **`telefoncu/arayuz/ana_pencere.py`** — Masaüstü penceresi: giriş ekranı, sekmeler, kritik stok uyarısı.
   **AnaPencere** `:19` · __init__() `:22` · _yeni_icerik() `:36` · giris_ekrani() `:44` · giris_yap() `:68` · cikis_yap() `:78` · panel() `:83` · hepsini_yenile() `:104` · kritik_stok_olustu() `:109` · acilista_kritik_stok_uyarisi() `:117`
 - **`telefoncu/arayuz/sekmeler.py`** — Ürünler, Dükkanda satış, Siparişler ve Raporlar sekmeleri.
@@ -409,7 +409,7 @@ Her dosyanın ne işe yaradığı ve içindeki sınıf ile fonksiyonların başl
 - **`telefoncu/arayuz/web/kabuk.py`** — Web arayüzünün kabuğu: sayfa geçişleri, düğme olayları, üst bant, bildirimler.
   **WebArayuzu** `:27` · __init__() `:30` · basla() `:50` · git() `:54` · gezin() `:59` · ciz() `:69` · kullanici() `:85` · dukkanlar() `:89` · _ust_bant() `:92` · tiklandi() `:114` · degisti() `:118` · _dene() `:122` · bildir() `:136` · kritik_stok_olustu() `:139` · _sec() `:145` · _form() `:148` · _pencere() `:152` · _onay_iste() `:158` · eylem_onayla() `:162` · eylem_kapat() `:169` · _bitir() `:172` · _durumu_sakla() `:179` · _durumu_yukle() `:186` · eylem_sifirla() `:196` · alt_bilgi() `:209`
 - **`telefoncu/arayuz/web/magaza.py`** — Mağaza sayfaları: vitrin, liste, ürün, favoriler, sepet, ödeme.
-  **MagazaSayfalari** `:19` · magaza_menusu() `:20` · _kartlar() `:26` · _serit() `:30` · sayfa_vitrin() `:38` · _satici_karti() `:64` · eylem_ara() `:69` · eylem_kilif_bul() `:72` · _filtre() `:80` · sayfa_urunler() `:86` · girdi_sirala() `:117` · sayfa_urun() `:122` · sayfa_favoriler() `:142` · eylem_favori() `:148` · _sepete() `:157` · eylem_sepete_ekle() `:165` · eylem_adetli_ekle() `:169` · eylem_adet_artir() `:172` · eylem_adet_azalt() `:175` · _adet_degistir() `:178` · eylem_sepetten_cikar() `:182` · _sepet_urunleri() `:186` · sayfa_sepet() `:197` · _sepet_ozeti() `:215` · sayfa_odeme() `:222` · eylem_ornek_kart() `:242` · eylem_siparis_ver() `:246`
+  **MagazaSayfalari** `:20` · magaza_menusu() `:21` · _kartlar() `:27` · _serit() `:31` · sayfa_vitrin() `:39` · _satici_karti() `:66` · eylem_ara() `:71` · eylem_kilif_bul() `:74` · _filtre() `:82` · sayfa_urunler() `:88` · girdi_sirala() `:119` · sayfa_urun() `:124` · sayfa_favoriler() `:145` · eylem_favori() `:151` · _sepete() `:160` · eylem_sepete_ekle() `:168` · eylem_adetli_ekle() `:172` · eylem_adet_artir() `:175` · eylem_adet_azalt() `:178` · _adet_degistir() `:181` · eylem_sepetten_cikar() `:185` · _sepet_urunleri() `:189` · sayfa_sepet() `:200` · _sepet_ozeti() `:218` · sayfa_odeme() `:225` · eylem_ornek_kart() `:245` · eylem_siparis_ver() `:249`
 - **`telefoncu/arayuz/web/hesap.py`** — Giriş, üye ol, siparişlerim, görsel kaynakları.
   **HesapSayfalari** `:12` · sayfa_giris() `:13` · eylem_ornek_hesap() `:23` · eylem_giris() `:27` · _iceri_al() `:32` · sayfa_uye_ol() `:41` · eylem_uye_ol() `:53` · eylem_cikis() `:59` · sayfa_siparislerim() `:67` · eylem_siparis_iptal() `:76` · sayfa_kaynaklar() `:84`
 - **`telefoncu/arayuz/web/panel.py`** — Satıcı ve yönetici paneli.
