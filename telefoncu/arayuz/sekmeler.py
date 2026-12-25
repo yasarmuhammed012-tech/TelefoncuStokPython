@@ -1,4 +1,4 @@
-"""[KH-12] Ana penceredeki sekmeler: Urunler, Satis, Raporlar. Her sekme bir sinif (ttk.Frame'den kalitim)."""
+"""[KH-12] Ana penceredeki sekmeler: Urunler, Satis, Siparisler, Raporlar. Her sekme bir sinif (ttk.Frame'den kalitim)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from datetime import timedelta
 from tkinter import messagebox, simpledialog, ttk
 
 from ..bicim import DONEMLER, oran, para, sayi_oku
-from ..modeller import IsKuraliHatasi, Kategori, Urun
+from ..modeller import IsKuraliHatasi, Kategori, Siparis, Urun, Yonetici
 from ..servisler import Uygulama
 from .ortak import ANA, KART, KENAR, KIRMIZI, SOLUK, dene, tablo
 from .urun_formu import UrunFormu
@@ -40,7 +40,7 @@ class UrunlerSekmesi(ttk.Frame):
         ttk.Button(ust, text="+ Yeni ürün", style="Birincil.TButton", command=self.yeni_urun).pack(side="right", padx=6)  # [KH-04]
 
         self.tablo = tablo(self, [
-            ("no", "No", 50, "center"), ("kategori", "Kategori", 100, "w"), ("urun", "Ürün", 380, "w"),
+            ("satici", "Satıcı", 120, "w"), ("kategori", "Kategori", 90, "w"), ("urun", "Ürün", 360, "w"),
             ("alis", "Alış", 100, "e"), ("satis", "Satış", 100, "e"), ("kar", "Kâr %", 70, "e"),
             ("stok", "Stok", 60, "e"), ("kritik", "Kritik sev.", 80, "e")], yukseklik=16)
         self.tablo.cerceve.pack(fill="both", expand=True)
@@ -55,10 +55,11 @@ class UrunlerSekmesi(ttk.Frame):
         kategori = None if self.kategori.get() == "Tümü" else self.kategori.get()
         urunler = self.app.urunler.listele(self.arama.get(), kategori)
         self.tablo.delete(*self.tablo.get_children())
+        adlar = {d.id: d.ad for d in self.app.magaza.dukkanlar()}
         for i, u in enumerate(urunler):
             etiket = "kritik" if u.kritik_mi else ("cift" if i % 2 else "")   # kritik urun kirmizi satir
             self.tablo.insert("", "end", iid=str(u.id), tags=(etiket,), values=(
-                u.id, u.kategori, u.detay_bilgisi(), para(u.alis_fiyati), para(u.satis_fiyati),
+                adlar[u.dukkan_id], u.kategori, u.detay_bilgisi(), para(u.alis_fiyati), para(u.satis_fiyati),
                 oran(u.kar_yuzdesi), u.stok_adedi, u.kritik_stok))
         kritik = [u for u in urunler if u.kritik_mi]
         self.durum.configure(text=f"{len(urunler)} ürün listelendi. " + (
@@ -77,7 +78,8 @@ class UrunlerSekmesi(ttk.Frame):
 
     def yeni_urun(self) -> None:
         """[KH-04] '+ Yeni urun' dugmesi: bos form acilir."""
-        form = UrunFormu(self, self.app.urunler)
+        yonetici = isinstance(self.app.oturum.kullanici, Yonetici)
+        form = UrunFormu(self, self.app.urunler, dukkanlar=self.app.magaza.dukkanlar() if yonetici else None)
         self.wait_window(form)
         if form.kaydedildi:
             self.degisti()
@@ -201,6 +203,48 @@ class SatisSekmesi(ttk.Frame):
             self.adet.set("1")
             self.ozel_fiyat.set("")
             self.degisti()
+
+
+# ====================================================================== SIPARISLER
+class SiparislerSekmesi(ttk.Frame):
+    """[KH-17] Internet siparisleri: satici kendi dukkanininkini, yonetici hepsini gorur."""
+
+    def __init__(self, ebeveyn: tk.Misc, uygulama: Uygulama, degisti) -> None:
+        super().__init__(ebeveyn, padding=16)
+        self.app = uygulama
+        self.degisti = degisti
+        ust = ttk.Frame(self)
+        ust.pack(fill="x", pady=(0, 10))
+        ttk.Button(ust, text="Sonraki aşamaya geçir", style="Birincil.TButton", command=self.ilerlet).pack(side="left")
+        ttk.Button(ust, text="Siparişi iptal et", style="Tehlike.TButton", command=self.iptal_et).pack(side="left", padx=8)
+        self.tablo = tablo(self, [("no", "No", 50, "center"), ("tarih", "Tarih", 130, "center"), ("durum", "Durum", 110, "center"),
+                                  ("musteri", "Müşteri", 140, "center"), ("urunler", "Ürünler", 420, "w"), ("toplam", "Toplam", 110, "e")], yukseklik=16)
+        self.tablo.cerceve.pack(fill="both", expand=True)
+        self.yenile()
+
+    def yenile(self) -> None:
+        self.tablo.delete(*self.tablo.get_children())
+        for s in self.app.siparis.gelen_siparisler():
+            self.tablo.insert("", "end", iid=str(s.id), values=(
+                s.id, s.tarih.strftime("%d.%m.%Y %H:%M"), s.durum, s.musteri_adi, ", ".join(f"{k.adet} x {k.urun_adi}" for k in s.kalemler), para(s.toplam)))
+
+    def _uygula(self, islem) -> None:
+        secim = self.tablo.selection()
+        if not secim:
+            messagebox.showinfo("Sipariş seçin", "Önce listeden bir sipariş seçin.", parent=self)
+        elif dene(lambda: islem(int(secim[0])), self):
+            self.degisti()
+
+    def ilerlet(self) -> None:
+        """[KH-17d] -> SiparisServisi.ilerlet"""
+        self._uygula(self.app.siparis.ilerlet)
+
+    def iptal_et(self) -> None:
+        """[KH-17e] -> SiparisServisi.iptal_et"""
+        def islem(siparis_id: int) -> Siparis | None:
+            if messagebox.askyesno("Siparişi iptal et", "Ürünler stoğa geri döner. İptal edilsin mi?", parent=self):
+                return self.app.siparis.iptal_et(siparis_id)
+        self._uygula(islem)
 
 
 # ====================================================================== RAPORLAR

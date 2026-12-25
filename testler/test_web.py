@@ -4,10 +4,10 @@ import unittest
 from datetime import datetime
 from types import SimpleNamespace
 
-from telefoncu.arayuz.web import WebArayuzu
+from telefoncu.arayuz.web.kabuk import WebArayuzu
 from telefoncu.bicim import form_degerleri, formdan_nesneye, para, sayi_oku
 from telefoncu.modeller import IsKuraliHatasi, Kategori, Telefon
-from telefoncu.ornek_veri import tohumla
+from telefoncu.ornek_veri import ORNEK_SIFRE, tohumla
 from telefoncu.servisler import Uygulama
 from telefoncu.veritabani import Veritabani
 
@@ -59,9 +59,9 @@ class WebTestleri(unittest.TestCase):
         self.vt = Veritabani(":memory:")
         tohumla(self.vt, SIMDI)
         self.app = Uygulama(self.vt, saat=lambda: SIMDI)
-        self.belge, self.kayitlar = SahteBelge(), []
-        self.web = WebArayuzu(self.app, self.belge, lambda: self.kayitlar.append(1), lambda: None)
-        self.web.ciz()
+        self.belge = SahteBelge()
+        self.web = WebArayuzu(self.app, self.belge, lambda: None, lambda: None)
+        self.web.basla("")
 
     def tearDown(self):
         self.vt.kapat()
@@ -69,30 +69,57 @@ class WebTestleri(unittest.TestCase):
     def html(self, secici="#icerik"):
         return self.belge.querySelector(secici).innerHTML
 
-    def test_yeni_urun_formdan_eklenir_ve_html_kacislanir(self):
-        self.web.tiklandi("yeni_urun", "")
-        self.belge.form = {"kategori": "Telefon", "ad": "<b>P9</b>", "marka": "G", "alis_fiyati": "30.000", "satis_fiyati": "36000",
-                           "stok_adedi": "5", "kritik_stok": "2", "depolama_gb": "128", "ram_gb": "12", "renk": ""}
-        self.web.tiklandi("urun_kaydet", "")
-        self.assertEqual(len(self.app.urunler.listele()), 12)
-        self.assertIn("&lt;b&gt;P9&lt;/b&gt;", self.html())
-        self.assertEqual(len(self.kayitlar), 1)
+    def gir(self, ad):
+        self.belge.form = {"kullanici_adi": ad, "sifre": ORNEK_SIFRE}
+        self.web.tiklandi("giris", "")
 
-    def test_yetersiz_stokta_mesaj_cikar_satis_yapilmaz(self):
-        urun = self.app.urunler.listele()[0]
+    def test_butun_sayfalar_her_rolde_acilir(self):
+        yollar = ["", "urunler", "urunler?kategori=K%C4%B1l%C4%B1f&model=iPhone+15&sirala=ucuz", "urunler?satici=abc&en_az=x", "urun/1", "urun/99999", "urun/abc", "favoriler",
+                  "sepet", "odeme", "siparislerim", "giris", "uye-ol?tur=satici", "kaynaklar", "panel/urunler", "panel/satis", "panel/siparisler", "panel/raporlar",
+                  "panel/saticilar", "olmayan-sayfa"]
+        for rol in (None, "musteri", "pasaj", "admin"):
+            if rol:
+                self.gir(rol)
+            for yol in yollar:
+                with self.subTest(rol=rol, yol=yol):
+                    self.web.gezin("#/" + yol)
+                    self.assertTrue(self.html())
+
+    def test_musteri_ve_ziyaretci_alis_fiyatini_goremez(self):
+        for rol in (None, "musteri"):
+            if rol:
+                self.gir(rol)
+            for yol in ("urun/1", "panel/urunler", "panel/raporlar"):
+                self.web.gezin(yol)
+                self.assertNotIn("42.000", self.html())            # iPhone 15'in alis fiyati
+
+    def test_satici_urun_ekler_html_kacislanir_ve_magazada_gorunur(self):
+        self.gir("pasaj")
+        self.web.tiklandi("yeni_urun", "")
+        self.belge.form = {"kategori": "Telefon", "ad": "<b>P9</b>", "marka": "G", "alis_fiyati": "30.000", "satis_fiyati": "36000", "stok_adedi": "5",
+                           "kritik_stok": "2", "depolama_gb": "128", "ram_gb": "12", "renk": ""}
+        self.web.tiklandi("urun_kaydet", "")
+        self.assertIn("&lt;b&gt;P9&lt;/b&gt;", self.html())
+        self.web.gezin("urunler?ara=p9")
+        self.assertIn("&lt;b&gt;P9&lt;/b&gt;", self.html())
+        self.assertNotIn("<b>P9", self.html())
+
+    def test_yetersiz_stokta_bildirim_cikar_satis_yapilmaz(self):
+        self.gir("merkez")
         once = len(self.app.satis.son_satislar(100))
-        self.web.degisti("satis_urun", str(urun.id))
+        self.web.degisti("satis_urun", "1")
         self.web.degisti("satis_adet", "999")
         self.web.tiklandi("satis_yap", "")
-        self.assertIn("Yetersiz stok", self.html("#mesaj .govde"))
-        self.assertEqual(len(self.app.satis.son_satislar(100)), once)
+        self.assertIn("Yetersiz stok", self.html("#bildirim"))
+        self.assertEqual(once, len(self.app.satis.son_satislar(100)))
 
-    def test_satis_stogu_dusurur(self):
-        urun = self.app.urunler.listele()[0]
-        self.web.degisti("satis_urun", str(urun.id))
-        self.web.tiklandi("satis_yap", "")
-        self.assertEqual(self.app.urunler.getir(urun.id).stok_adedi, urun.stok_adedi - 1)
-        self.assertIn("Satış tamamlandı", self.html("#mesaj .govde"))
+    def test_sepet_ve_oturum_sayfa_yenilenince_kaybolmaz(self):
+        self.gir("musteri")
+        self.web.tiklandi("sepete_ekle", "1")
+        self.web.tiklandi("favori", "2")
+        yeni = WebArayuzu(Uygulama(self.vt, saat=lambda: SIMDI), SahteBelge(), lambda: None, lambda: None)
+        yeni.basla("#/sepet")
+        self.assertEqual(("Örnek Müşteri", 1, [2]), (yeni.kullanici.ad, yeni.sepet.urun_sayisi, yeni.favoriler))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timedelta
 
 from telefoncu.modeller import IsKuraliHatasi, Kategori, Kilif, Telefon
-from telefoncu.ornek_veri import tohumla
+from telefoncu.ornek_veri import ORNEK_SIFRE, tohumla
 from telefoncu.servisler import Uygulama
 from telefoncu.veritabani import Veritabani
 
@@ -16,6 +16,7 @@ class ServisTestleri(unittest.TestCase):
         self.vt = Veritabani(":memory:")
         tohumla(self.vt, SIMDI)
         self.app = Uygulama(self.vt, saat=lambda: SIMDI)
+        self.app.kimlik.giris_yap("merkez", ORNEK_SIFRE)      # Telefoncu Merkez saticisi
 
     def tearDown(self):
         self.vt.kapat()

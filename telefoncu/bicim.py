@@ -31,6 +31,11 @@ def para(tutar: float) -> str:
     return f"{metin} ₺"
 
 
+def fiyat(tutar: float) -> str:
+    """Vitrindeki fiyat: 49999 -> '49.999 ₺' (kurus yoksa yazilmaz)."""
+    return para(tutar).replace(",00 ₺", " ₺")
+
+
 def oran(yuzde: float) -> str:
     return "%" + f"{yuzde:.1f}".replace(".", ",")
 
@@ -57,7 +62,7 @@ def sayi_oku(metin: str, alan: str, tam_sayi: bool = False) -> float | int:
     return deger
 
 
-def formdan_nesneye(kategori: str, degerler: dict[str, object], urun_id: int | None = None) -> Urun:
+def formdan_nesneye(kategori: str, degerler: dict[str, object], urun_id: int | None = None, **ek) -> Urun:
     """[KH-04g] Formdaki metinleri okur, UrunFabrikasi ile dogru sinifin nesnesini uretir."""
     alanlar: dict[str, object] = {}
     for anahtar, etiket, tur in ORTAK_ALANLAR + EK_ALANLAR[kategori]:
@@ -67,7 +72,7 @@ def formdan_nesneye(kategori: str, degerler: dict[str, object], urun_id: int | N
         elif tur == "tam":
             deger = sayi_oku(str(deger or ""), etiket, tam_sayi=True)
         alanlar[anahtar] = deger
-    return UrunFabrikasi.olustur(kategori, urun_id=urun_id, **alanlar)
+    return UrunFabrikasi.olustur(kategori, urun_id=urun_id, **alanlar, **ek)
 
 
 def form_degerleri(urun: Urun) -> dict[str, object]:

@@ -8,10 +8,11 @@ from tkinter import messagebox, ttk
 from ..modeller import IsKuraliHatasi
 
 # Renkler tek yerde (tema)
-ANA = "#4f46e5"
-ANA_KOYU = "#3730a3"
-KOYU = "#1e1b4b"
-ZEMIN = "#f4f5f9"
+SARI = "#ffcc1d"        # tabela sarisi (web ile ayni)
+ANA = "#17324d"
+ANA_KOYU = "#0e2236"
+KOYU = "#0e2236"
+ZEMIN = "#f6f8f9"
 KART = "#ffffff"
 KENAR = "#e6e8ef"
 SOLUK = "#6b7280"
@@ -55,8 +56,8 @@ def tema_uygula(kok: tk.Tk) -> None:
     stil.map("Birincil.TButton", background=[("active", ANA_KOYU), ("disabled", "#c7c9d9")])
     stil.configure("Tehlike.TButton", foreground=KIRMIZI)
     stil.configure("Treeview", rowheight=28, background=KART, fieldbackground=KART, bordercolor=KENAR)
-    stil.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), background="#eef0ff", foreground=KOYU)
-    stil.map("Treeview", background=[("selected", "#c7d2fe")], foreground=[("selected", "#111827")])
+    stil.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), background="#e8edf1", foreground=KOYU)
+    stil.map("Treeview", background=[("selected", "#ffe48a")], foreground=[("selected", "#111827")])
 
 
 def tablo(ebeveyn: tk.Misc, sutunlar: list[tuple[str, str, int, str]], yukseklik: int = 12) -> ttk.Treeview:

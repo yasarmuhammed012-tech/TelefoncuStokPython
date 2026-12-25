@@ -1,0 +1,27 @@
+"""Fotograflarin kunyesi: (dosya, eser, yazar, lisans, lisans adresi, kaynak sayfasi)."""
+
+KAYNAKLAR = [
+    ('iphone-11.jpg', 'Back view of iPhone 11 white.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_11_white.jpg'),
+    ('iphone-11-pro.jpg', "Close-Up of the iPhone 11 Pro's cameras.jpg", 'David Stewart', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', 'https://commons.wikimedia.org/wiki/File:Close-Up_of_the_iPhone_11_Pro%27s_cameras.jpg'),
+    ('iphone-11-pro-max.jpg', 'Scan of back of iPhone 11 Pro Max Space Grey.jpg', 'Dllu', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Scan_of_back_of_iPhone_11_Pro_Max_Space_Grey.jpg'),
+    ('iphone-12.jpg', 'IPhone 12 Black 256g.jpg', '茅野ふたば', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone_12_Black_256g.jpg'),
+    ('iphone-12-pro.jpg', 'IPhone 12 Pro backside.jpg', '茅野ふたば', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone_12_Pro_backside.jpg'),
+    ('iphone-12-pro-max.jpg', 'IPhone-12-Pro-Max(Blue).jpg', 'KeySpace', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone-12-Pro-Max(Blue).jpg'),
+    ('iphone-13.jpg', 'IPhone 13.jpg', 'Kskhh', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone_13.jpg'),
+    ('iphone-13-pro.jpg', 'Back of the iPhone 13 Pro.jpg', 'Hajoon0102', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_of_the_iPhone_13_Pro.jpg'),
+    ('iphone-13-pro-max.jpg', 'Back view of iPhone 13 Pro Max Gold.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_13_Pro_Max_Gold.jpg'),
+    ('iphone-14.jpg', 'IPhone 14 Product Red.jpg', 'Hajoon0102', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone_14_Product_Red.jpg'),
+    ('iphone-14-pro.jpg', 'Back of the iPhone 14 Pro.jpg', 'Hajoon0102', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_of_the_iPhone_14_Pro.jpg'),
+    ('iphone-14-pro-max.jpg', 'Deep Purple iPhone 14 Pro Max back photo.jpg', 'Nishino Asuka', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Deep_Purple_iPhone_14_Pro_Max_back_photo.jpg'),
+    ('iphone-15.jpg', 'Back of iPhone 15.jpg', 'ThePhotoGraphIc', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_of_iPhone_15.jpg'),
+    ('iphone-15-pro.jpg', 'Back view of iPhone 15 Pro Natural titanium.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_15_Pro_Natural_titanium.jpg'),
+    ('iphone-15-pro-max.jpg', 'Back view of iPhone 15 Pro Max Natural Titanium.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_15_Pro_Max_Natural_Titanium.jpg'),
+    ('iphone-16.jpg', 'Back view of iPhone 16 Ultramarine.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Ultramarine.jpg'),
+    ('iphone-16-pro.jpg', 'Back view of iPhone 16 Pro White Titanium.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Pro_White_Titanium.jpg'),
+    ('iphone-16-pro-max.jpg', 'Back view of iPhone 16 Pro Max Natural Titanium.jpg', 'メイド理世', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Pro_Max_Natural_Titanium.jpg'),
+    ('iphone-17.jpg', 'Mist Blue iPhone 17 (cropped).jpg', 'Ahmad Ali Karim', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/', 'https://commons.wikimedia.org/wiki/File:Mist_Blue_iPhone_17_(cropped).jpg'),
+    ('iphone-17-pro.jpg', 'IPhone 17 Pro (Silver) - Backside.jpg', 'AzureSaturn', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/', 'https://commons.wikimedia.org/wiki/File:IPhone_17_Pro_(Silver)_-_Backside.jpg'),
+    ('iphone-17-pro-max.jpg', 'IPhone 17 Pro Max (Cosmic Orange) - Backside.jpg', 'AzureSaturn', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/', 'https://commons.wikimedia.org/wiki/File:IPhone_17_Pro_Max_(Cosmic_Orange)_-_Backside.jpg'),
+    ('iphone-18-pro.jpg', 'IPhone 18 Pro rear.jpg', '茅野ふたば', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone_18_Pro_rear.jpg'),
+    ('iphone-18-pro-max.jpg', 'IPhone 18 Pro Max rear.jpg', '茅野ふたば', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:IPhone_18_Pro_Max_rear.jpg'),
+]

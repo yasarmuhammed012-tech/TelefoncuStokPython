@@ -6,12 +6,13 @@ Nesne tabanli programlama kavramlari burada:
 - KAPSULLEME:    Alanlar _ile baslar; degerler @property setter'larinda denetlenir.
 - COK BICIMLILIK: detay_bilgisi() ve ozellikler() her alt sinifta farkli calisir.
 - FABRIKA:       UrunFabrikasi kategori adindan dogru sinifi uretir.
+Ayrica: Dukkan, Kullanici (Musteri / Satici / Yonetici), Sepet ve Siparis.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -34,8 +35,11 @@ class Urun(ABC):
     """Butun urunlerin ortak ozellikleri ve kurallari (soyut sinif)."""
 
     def __init__(self, ad: str, marka: str = "", alis_fiyati: float = 0, satis_fiyati: float = 0,
-                 stok_adedi: int = 0, kritik_stok: int = 2, urun_id: int | None = None) -> None:
+                 stok_adedi: int = 0, kritik_stok: int = 2, urun_id: int | None = None,
+                 dukkan_id: int = 1, gorsel: str = "") -> None:
         self.id = urun_id
+        self.dukkan_id = dukkan_id        # urunu hangi satici satiyor
+        self.gorsel = gorsel or ""        # resim dosyasi (bos ise kategori cizimi gosterilir)
         self.ad = ad                      # setter'lar calisir: kurallar denetlenir
         self.marka = marka
         self.alis_fiyati = alis_fiyati
@@ -269,7 +273,7 @@ class UrunFabrikasi:
         Kategori.KULAKLIK: Kulaklik,
     }
 
-    _ORTAK = {"ad", "marka", "alis_fiyati", "satis_fiyati", "stok_adedi", "kritik_stok", "urun_id"}
+    _ORTAK = {"ad", "marka", "alis_fiyati", "satis_fiyati", "stok_adedi", "kritik_stok", "urun_id", "dukkan_id", "gorsel"}
     _EK: dict[str, set[str]] = {
         Kategori.TELEFON: {"depolama_gb", "ram_gb", "renk"},
         Kategori.KILIF: {"uyumlu_model", "malzeme"},
@@ -300,6 +304,9 @@ class Satis:
     birim_alis_fiyati: float
     tarih: datetime
     id: int | None = None
+    dukkan_id: int = 1
+    siparis_id: int | None = None      # internet siparisinden geldiyse numarasi
+    alici: str = ""                    # internet siparisinde musterinin adi
 
     @property
     def toplam(self) -> float:
@@ -308,3 +315,182 @@ class Satis:
     @property
     def kar(self) -> float:
         return (self.birim_fiyat - self.birim_alis_fiyati) * self.adet
+
+
+# ---------------------------------------------------------------- [KH-15a] dukkanlar ve kullanicilar
+@dataclass
+class Dukkan:
+    """Pazaryerindeki bir satici. Her dukkanin kendi urunleri, satislari ve siparisleri vardir."""
+
+    ad: str
+    aciklama: str = ""
+    renk: str = "#17324d"
+    id: int | None = None
+
+
+class Kullanici(ABC):
+    """Giris yapan kisi (soyut). Neleri yapabilecegini alt siniflar soyler (cok bicimlilik)."""
+
+    def __init__(self, ad: str, kullanici_adi: str, sifre_ozeti: str = "", dukkan_id: int | None = None,
+                 kullanici_id: int | None = None) -> None:
+        self.id = kullanici_id
+        self.ad = ad
+        self.kullanici_adi = kullanici_adi
+        self.sifre_ozeti = sifre_ozeti
+        self.dukkan_id = dukkan_id
+
+    @property
+    @abstractmethod
+    def rol(self) -> str: ...
+
+    def personel_mi(self) -> bool:
+        """Yonetim panelini acabilir mi?"""
+        return False
+
+    def dukkani_yonetebilir(self, dukkan_id: int) -> bool:
+        return False
+
+
+class Musteri(Kullanici):
+    """Magazadan alisveris yapar; panele giremez."""
+
+    @property
+    def rol(self) -> str:
+        return "Müşteri"
+
+
+class Satici(Kullanici):
+    """Yalnizca kendi dukkanini yonetir."""
+
+    @property
+    def rol(self) -> str:
+        return "Satıcı"
+
+    def personel_mi(self) -> bool:
+        return True
+
+    def dukkani_yonetebilir(self, dukkan_id: int) -> bool:
+        return dukkan_id == self.dukkan_id
+
+
+class Yonetici(Kullanici):
+    """Butun dukkanlari gorur ve yonetir (admin)."""
+
+    @property
+    def rol(self) -> str:
+        return "Yönetici"
+
+    def personel_mi(self) -> bool:
+        return True
+
+    def dukkani_yonetebilir(self, dukkan_id: int) -> bool:
+        return True
+
+
+ROLLER: dict[str, type[Kullanici]] = {"Müşteri": Musteri, "Satıcı": Satici, "Yönetici": Yonetici}
+
+
+# ---------------------------------------------------------------- [KH-16a] sepet
+@dataclass
+class SepetKalemi:
+    urun_id: int
+    adet: int
+
+
+class Sepet:
+    """Musterinin sepeti. Kurallari kendi icinde: ayni urun iki satir olmaz, adet stoktan fazla olamaz."""
+
+    def __init__(self) -> None:
+        self._kalemler: list[SepetKalemi] = []
+
+    @property
+    def kalemler(self) -> tuple[SepetKalemi, ...]:
+        return tuple(self._kalemler)       # disaridan degistirilemez (kapsulleme)
+
+    @property
+    def urun_sayisi(self) -> int:
+        return sum(k.adet for k in self._kalemler)
+
+    def adedi(self, urun_id: int) -> int:
+        return next((k.adet for k in self._kalemler if k.urun_id == urun_id), 0)
+
+    def ekle(self, urun: Urun, adet: int = 1) -> None:
+        """[KH-16b] SEPETE EKLEYEN METOT"""
+        if adet <= 0:
+            raise IsKuraliHatasi("Adet 0'dan büyük olmalı.")
+        self.adet_degistir(urun, self.adedi(urun.id) + adet)
+
+    def adet_degistir(self, urun: Urun, adet: int) -> None:
+        if adet <= 0:
+            self.cikar(urun.id)
+            return
+        if adet > urun.stok_adedi:
+            raise IsKuraliHatasi(f"'{urun.ad}' için stokta {urun.stok_adedi} adet var.")
+        for kalem in self._kalemler:
+            if kalem.urun_id == urun.id:
+                kalem.adet = adet
+                return
+        self._kalemler.append(SepetKalemi(urun.id, adet))
+
+    def cikar(self, urun_id: int) -> None:
+        self._kalemler = [k for k in self._kalemler if k.urun_id != urun_id]
+
+    def bosalt(self) -> None:
+        self._kalemler.clear()
+
+
+# ---------------------------------------------------------------- [KH-17a] siparis
+@dataclass
+class SiparisKalemi:
+    urun_id: int | None
+    urun_adi: str
+    adet: int
+    birim_fiyat: float
+
+    @property
+    def toplam(self) -> float:
+        return self.birim_fiyat * self.adet
+
+
+@dataclass
+class Siparis:
+    """Bir dukkana verilen siparis. Durum degisimleri sinifin kendi kurallaridir."""
+
+    DURUMLAR = ("Alındı", "Hazırlanıyor", "Kargoda", "Teslim edildi")
+    IPTAL = "İptal edildi"
+
+    dukkan_id: int
+    musteri_id: int
+    musteri_adi: str
+    tarih: datetime
+    adres: str
+    telefon: str
+    odeme: str                              # yalnizca kartin son dort hanesi
+    durum: str = "Alındı"
+    kalemler: list[SiparisKalemi] = field(default_factory=list)
+    id: int | None = None
+
+    @property
+    def toplam(self) -> float:
+        return sum(k.toplam for k in self.kalemler)
+
+    @property
+    def sonraki_durum(self) -> str | None:
+        if self.durum not in self.DURUMLAR[:-1]:
+            return None
+        return self.DURUMLAR[self.DURUMLAR.index(self.durum) + 1]
+
+    @property
+    def iptal_edilebilir_mi(self) -> bool:
+        return self.durum in ("Alındı", "Hazırlanıyor")
+
+    def ilerlet(self) -> None:
+        """Alindi -> Hazirlaniyor -> Kargoda -> Teslim edildi"""
+        if self.sonraki_durum is None:
+            raise IsKuraliHatasi(f"'{self.durum}' durumundaki sipariş ilerletilemez.")
+        self.durum = self.sonraki_durum
+
+    def iptal_et(self) -> None:
+        if not self.iptal_edilebilir_mi:
+            raise IsKuraliHatasi(f"'{self.durum}' durumundaki sipariş iptal edilemez.")
+        self.durum = self.IPTAL

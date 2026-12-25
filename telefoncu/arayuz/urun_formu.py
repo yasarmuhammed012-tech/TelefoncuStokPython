@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from ..bicim import EK_ALANLAR, ORTAK_ALANLAR, form_degerleri, formdan_nesneye
-from ..modeller import Kategori, Urun
+from ..modeller import Dukkan, Kategori, Urun
 from ..servisler import UrunServisi
 from .ortak import KART, dene
 
@@ -14,7 +14,8 @@ from .ortak import KART, dene
 class UrunFormu(tk.Toplevel):
     """Modal pencere. urun None ise yeni urun, degilse duzenleme. Kaydedilince self.kaydedildi = True."""
 
-    def __init__(self, ebeveyn: tk.Misc, servis: UrunServisi, urun: Urun | None = None) -> None:
+    def __init__(self, ebeveyn: tk.Misc, servis: UrunServisi, urun: Urun | None = None,
+                 dukkanlar: list[Dukkan] | None = None) -> None:
         super().__init__(ebeveyn)
         self.servis = servis
         self.urun = urun
@@ -42,6 +43,12 @@ class UrunFormu(tk.Toplevel):
         secici.bind("<<ComboboxSelected>>", lambda _: self._alanlari_goster())   # [KH-04e]
 
         satir = 2
+        self.dukkanlar = dukkanlar or []               # yalnizca yonetici yeni urunde satici secer
+        self.dukkan = tk.StringVar(value=self.dukkanlar[0].ad if self.dukkanlar else "")
+        if self.dukkanlar:
+            ttk.Label(govde, text="Satıcı", style="Kart.TLabel").grid(row=satir, column=0, sticky="w", pady=4)
+            ttk.Combobox(govde, textvariable=self.dukkan, values=[d.ad for d in self.dukkanlar], state="readonly").grid(row=satir, column=1, sticky="ew", pady=4)
+            satir += 1
         for anahtar, etiket, tur in ORTAK_ALANLAR:
             self._alan_ekle(govde, satir, anahtar, etiket, tur)
             satir += 1
@@ -93,7 +100,8 @@ class UrunFormu(tk.Toplevel):
     def _formdan_nesneye(self) -> Urun:
         """[KH-04g] Formdaki degerlerden dogru sinifin nesnesi uretilir (bicim.py, web ile ortak)."""
         degerler = {anahtar: degisken.get() for anahtar, degisken in self.degiskenler.items()}
-        return formdan_nesneye(self.kategori.get(), degerler, self.urun.id if self.urun else None)
+        dukkan_id = next((d.id for d in self.dukkanlar if d.ad == self.dukkan.get()), 1)
+        return formdan_nesneye(self.kategori.get(), degerler, self.urun.id if self.urun else None, dukkan_id=dukkan_id)
 
     def _kaydet(self) -> None:
         """[KH-04f] Kaydet: yeni urunse UrunServisi.ekle, varsa UrunServisi.guncelle."""
