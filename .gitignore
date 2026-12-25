@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+stok.db
+*.log
+yayinla.cmd
